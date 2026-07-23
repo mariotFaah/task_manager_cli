@@ -4,6 +4,7 @@ Hey there! Welcome to my **CLI Task Manager** written in pure Dart!
 
 I built this little command-line tool to help keep life organized without any shiny Flutter UI getting in the way — just pure, delicious terminal logic.
 
+![image](image.png)
 ---
 
 ##  What Can It Do?

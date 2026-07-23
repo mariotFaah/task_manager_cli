@@ -11,7 +11,7 @@ void main() async {
   print('=== Task Manager CLI ===');
 
   while (true) {
-    print('\nOptions: [1] Add  [2] List  [3] Mark Done  [4] Delete  [5] Exit');
+    print('\nOptions: \n[1] Add  \n[2] List  \n[3] Mark Done  \n[4] Delete  \n[5] Exit');
     stdout.write('Choice > ');
     final choice = stdin.readLineSync()?.trim();
 
@@ -32,9 +32,7 @@ void main() async {
         case '5':
           print('Goodbye!');
           exit(0);
-        default:
-          print('Invalid choice.');
-      }
+              }
     } catch (e) {
       print('Error: $e');
     }
@@ -86,10 +84,53 @@ Future<void> _listTasksPrompt(TaskService service) async {
     return;
   }
 
-  print('\n--- TASK LIST ---');
-  for (var task in tasks) {
-    print(task);
+  // Définition des largeurs de colonnes
+  const idWidth = 8;
+  const titleWidth = 25;
+  const priorityWidth = 10;
+  const deadlineWidth = 12;
+  const statusWidth = 8;
+
+  // Ligne de séparation style MySQL
+  final line = '+${'-' * (idWidth + 2)}'
+      '+${'-' * (titleWidth + 2)}'
+      '+${'-' * (priorityWidth + 2)}'
+      '+${'-' * (deadlineWidth + 2)}'
+      '+${'-' * (statusWidth + 2)}+';
+
+  // Fonction utilitaire pour tronquer ou ajouter des espaces (pad)
+  String formatCell(String text, int width) {
+    if (text.length > width) {
+      return text.substring(0, width - 3) + '...';
+    }
+    return text.padRight(width);
   }
+
+  print('\n$line');
+  print('| ${formatCell('ID', idWidth)} '
+      '| ${formatCell('Title', titleWidth)} '
+      '| ${formatCell('Priority', priorityWidth)} '
+      '| ${formatCell('Deadline', deadlineWidth)} '
+      '| ${formatCell('Status', statusWidth)} |');
+  print(line);
+
+  for (var task in tasks) {
+    final id = formatCell(task.id, idWidth);
+    final title = formatCell(task.title, titleWidth);
+    final priority = formatCell(task.priority.name.toUpperCase(), priorityWidth);
+    
+    final dateStr = task.deadline != null 
+        ? task.deadline!.toIso8601String().split('T')[0] 
+        : 'N/A';
+    final deadline = formatCell(dateStr, deadlineWidth);
+    
+    final status = formatCell(task.isDone ? 'DONE' : 'PENDING', statusWidth);
+
+    print('| $id | $title | $priority | $deadline | $status |');
+  }
+
+  print(line);
+  print('${tasks.length} row(s) in set\n');
 }
 
 Future<void> _markDonePrompt(JsonTaskRepository repo) async {
